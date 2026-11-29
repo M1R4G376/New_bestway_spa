@@ -24,7 +24,7 @@ This table describes one tested controller, not a guarantee for every Hydrojet P
 ## Setup
 
 1. Keep the spa paired to the Bestway Connect account used by the existing integration.
-2. Install this fork as a custom HACS repository or copy `custom_components/new_bestway_spa` into the Home Assistant `custom_components` directory.
+2. For this draft preview, download the [feature-branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), back up your installed integration, and copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` directory. This branch is not yet a published HACS release and is not on the fork's default branch.
 3. Make sure Home Assistant and the spa are on the same reachable LAN/VLAN and that UDP `12414` broadcast and TCP `12416` traffic are not blocked.
 4. Restart Home Assistant and check the integration logs. When local selection succeeds, the connection-type sensor reports `LAN (Gizwits)`.
 
