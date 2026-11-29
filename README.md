@@ -21,6 +21,9 @@ This Home Assistant integration allows you to control your Bestway SmartHub-enab
 
 ## Installation
 
+The Hydrojet Pro LAN backend is currently on the draft branch `feat/hydrojet-pro-local-gizwits`, not on the fork's default branch or in a published HACS release. To test this preview, download the [development branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), then copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` folder and restart Home Assistant. Keep a backup of your existing component first.
+
+The original upstream HACS installation remains available here:
 
 [![HACS Installation](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M1R4G376&repository=New_bestway_spa)
 
