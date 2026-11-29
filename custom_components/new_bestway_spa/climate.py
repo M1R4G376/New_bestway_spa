@@ -1,5 +1,6 @@
 from homeassistant.const import UnitOfTemperature
 from homeassistant.components.climate import ClimateEntity
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.climate.const import ClimateEntityFeature, HVACMode
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.loader import async_get_integration
@@ -84,19 +85,28 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
         _LOGGER.debug(f"Heater is actively heating (state {heater_state}): {is_heating}")
         return HVACMode.HEAT if is_heating else HVACMode.OFF
 
+    async def _apply_write_result(self, result, description):
+        if result is False:
+            raise HomeAssistantError(f"Bestway did not confirm {description}")
+        if getattr(self._api, "is_local", False) and isinstance(result, dict):
+            self.coordinator.async_set_updated_data(result)
+        else:
+            if not getattr(self._api, "is_local", False):
+                await asyncio.sleep(1)
+            await self.coordinator.async_request_refresh()
+
     async def async_set_temperature(self, **kwargs):
         temperature = kwargs.get("temperature")
         if temperature is not None:
-            await self._api.set_state("temperature_setting", int(temperature))
-            await asyncio.sleep(2)
-            await self.coordinator.async_request_refresh()
+            result = await self._api.set_state("temperature_setting", int(temperature))
+            await self._apply_write_result(result, "the requested target temperature")
 
     async def async_set_hvac_mode(self, hvac_mode):
         if hvac_mode == HVACMode.HEAT:
-            await self._api.set_state("heater_state", 1)
+            result = await self._api.set_state("heater_state", 1)
+            await self._apply_write_result(result, "heater ON")
         elif hvac_mode == HVACMode.OFF:
-            await self._api.set_state("heater_state", 0)
-            await asyncio.sleep(2)
-            await self.coordinator.async_request_refresh()
+            result = await self._api.set_state("heater_state", 0)
+            await self._apply_write_result(result, "heater OFF")
 
 __all__ = ["async_setup_entry"]

@@ -59,6 +59,8 @@ class BestwaySpaBubbleSelect(CoordinatorEntity, SelectEntity):
             result = await self._api.set_state("wave_state", level)
             if result is False:
                 raise HomeAssistantError(f"Bestway did not confirm bubble mode {option}")
+            if isinstance(result, dict):
+                self.coordinator.async_set_updated_data(result)
         else:
             # Preserve the Bestway Connect cloud API's step-based behaviour.
             if option == "Off":
@@ -73,7 +75,8 @@ class BestwaySpaBubbleSelect(CoordinatorEntity, SelectEntity):
                 await self._api.set_state("wave_state", 1)
                 await asyncio.sleep(1.5)
                 await self._api.set_state("wave_state", 1)
-        await self.coordinator.async_request_refresh()
+        if not getattr(self._api, "is_local", False):
+            await self.coordinator.async_request_refresh()
 
 
 __all__ = ["async_setup_entry"]

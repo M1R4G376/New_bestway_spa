@@ -76,6 +76,14 @@ class HydrojetProPacketTests(unittest.TestCase):
         self.assertFalse(self.api._verify("wave_state", 40, {"wave_state": 100}))
         self.assertTrue(self.api._verify("wave_state", 1, {"wave_state": 100}))
 
+    def test_state_verification_accepts_active_filter_phases_and_exact_bubble_levels(self):
+        for phase in (1, 2, 3):
+            self.assertTrue(self.api._verify("filter_state", 1, {"filter_state": phase}))
+        self.assertFalse(self.api._verify("filter_state", 0, {"filter_state": 1}))
+        self.assertTrue(self.api._verify("wave_state", 40, {"wave_state": 40}))
+        self.assertFalse(self.api._verify("wave_state", 40, {"wave_state": 100}))
+        self.assertTrue(self.api._verify("wave_state", 1, {"wave_state": 100}))
+
     def test_frame_contains_gizwits_header_and_command(self):
         frame = self.api._frame(0x0006)
         self.assertEqual(frame[:4], b"\x00\x00\x00\x03")

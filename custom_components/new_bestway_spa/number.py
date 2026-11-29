@@ -65,6 +65,9 @@ class BestwaySpaTargetTemperature(CoordinatorEntity, NumberEntity):
         result = await self._api.set_state("temperature_setting", value)
         if result is False:
             raise HomeAssistantError("Bestway did not confirm the requested target temperature")
-        if not getattr(self._api, "is_local", False):
-            await asyncio.sleep(1)
-        await self.coordinator.async_request_refresh()
+        if getattr(self._api, "is_local", False) and isinstance(result, dict):
+            self.coordinator.async_set_updated_data(result)
+        else:
+            if not getattr(self._api, "is_local", False):
+                await asyncio.sleep(1)
+            await self.coordinator.async_request_refresh()

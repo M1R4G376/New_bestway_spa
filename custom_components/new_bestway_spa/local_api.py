@@ -45,7 +45,8 @@ class BestwayLocalAPI:
     async def get_status(self) -> dict[str, Any]:
         return await asyncio.to_thread(self._get_status_sync)
 
-    async def set_state(self, key: str, value: Any) -> bool:
+    async def set_state(self, key: str, value: Any) -> dict[str, Any] | bool:
+        """Write a datapoint and return its verified full status snapshot."""
         return await asyncio.to_thread(self._set_state_sync, key, value)
 
     @staticmethod
@@ -92,9 +93,9 @@ class BestwayLocalAPI:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("0.0.0.0", _UDP_PORT))
             sock.settimeout(0.25)
-            # Use the limited broadcast so discovery is not tied to one
-            # particular home subnet or netmask.
-            for broadcast in ("255.255.255.255",):
+            # Try the subnet's directed broadcast first, then limited broadcast.
+            # The extra target keeps discovery working across routed /16 home LANs.
+            for broadcast in ("192.168.255.255", "255.255.255.255"):
                 try:
                     sock.sendto(_DISCOVERY_REQUEST, (broadcast, _UDP_PORT))
                 except OSError as err:
@@ -278,7 +279,7 @@ class BestwayLocalAPI:
             return actual == (1 if bool(requested) else 0)
         return actual == requested
 
-    def _set_state_sync(self, key: str, value: Any) -> bool:
+    def _set_state_sync(self, key: str, value: Any) -> dict[str, Any] | bool:
         with self._lock:
             sock = self._connect_and_login()
             try:
@@ -318,7 +319,10 @@ class BestwayLocalAPI:
                             before,
                             latest.get(key),
                         )
-                        return True
+                        # Return this exact frame to the coordinator. A second
+                        # status request can briefly observe a stale shadow value
+                        # and make Home Assistant show ON -> OFF -> ON.
+                        return latest
                 _LOGGER.warning(
                     "Bestway local control %s=%r was ACKed but state stayed %r (before=%r)",
                     key,

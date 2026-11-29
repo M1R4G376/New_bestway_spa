@@ -30,6 +30,6 @@ Do not batch all actuators together. Stop a test if the spa reports a fault or b
 - [x] LAN discovery/login/status read on one Hydrojet Pro controller.
 - [x] Correct initial status and firmware identification.
 - [x] No-op write, command ACK and read-back check for power, heater, filter, bubbles, hydrojet and target temperature.
-- [ ] Physical ON/OFF transition for each actuator.
-- [ ] Repeated-transition test to reproduce and explain the reported intermittent state changes.
+- [x] Owner tested the controls on the spa and reports that the physical functions work; the remaining symptom is a brief Home Assistant UI state flicker.
+- [ ] After installing the coordinator-snapshot fix, repeat ON/OFF transitions and confirm the UI no longer shows a temporary ON → OFF → ON change.
 - [ ] Compatibility check against a second Hydrojet Pro controller/firmware revision.

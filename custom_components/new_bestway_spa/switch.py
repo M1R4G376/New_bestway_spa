@@ -83,10 +83,16 @@ class BestwaySpaSwitch(CoordinatorEntity, SwitchEntity):
             raise HomeAssistantError(
                 f"Bestway did not confirm {self._key}={requested}; check the spa and integration logs"
             )
-        if not getattr(self._api, "is_local", False):
-            # The cloud endpoint can take a moment to publish its shadow update.
-            await asyncio.sleep(1)
-        await self.coordinator.async_request_refresh()
+        if getattr(self._api, "is_local", False) and isinstance(result, dict):
+            # Use the same LAN status frame that confirmed the command. Do not
+            # immediately poll again: the controller can briefly return its
+            # previous shadow value and cause a visible ON -> OFF -> ON flicker.
+            self.coordinator.async_set_updated_data(result)
+        else:
+            if not getattr(self._api, "is_local", False):
+                # The cloud endpoint can take a moment to publish its shadow update.
+                await asyncio.sleep(1)
+            await self.coordinator.async_request_refresh()
         _LOGGER.debug(
             "Bestway %s requested=%s observed=%s",
             self._key,
