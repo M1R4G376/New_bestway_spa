@@ -17,17 +17,11 @@ See [the project recap](docs/PROJECT_RECAP.md), [Hydrojet Pro LAN support](docs/
 
 > Privacy: never attach account passwords, access tokens, device MAC addresses, or private IP addresses to public issues. Redact them from logs before sharing.
 
----
-
-This Home Assistant integration allows you to control your Bestway SmartHub-enabled spa via the Bestway cloud API.
-
----
-
 ## Installation
 
-The Hydrojet Pro LAN backend is currently on the draft branch `feat/hydrojet-pro-local-gizwits`, not on the fork's default branch or in a published HACS release. To test this preview, download the [development branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), then copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` folder and restart Home Assistant. Keep a backup of your existing component first.
+The Hydrojet Pro LAN backend is currently on the feature branch `feat/hydrojet-pro-local-gizwits` (version `1.6.0-beta.3`). It is not yet merged into the fork's default branch or published as a Marketplace release. To test this preview, download the [development branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), then copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` folder and restart Home Assistant. Keep a backup of your existing component first.
 
-The original upstream HACS installation remains available here:
+The original upstream repository installation remains available here:
 
 [![HACS Installation](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M1R4G376&repository=New_bestway_spa)
 
