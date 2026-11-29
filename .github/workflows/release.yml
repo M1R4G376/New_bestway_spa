@@ -1,71 +1,114 @@
-name: Cut Release (HACS)
+name: Cut Release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (ex: 1.3.6 ou v1.3.6)"
+        description: "Version SemVer (ex: 1.6.0-beta.4 ou v1.6.0-beta.4)"
         required: true
+        type: string
       prerelease:
         description: "Marquer comme pré-release ?"
         type: boolean
-        default: false
+        default: true
       draft:
         description: "Créer en brouillon ?"
         type: boolean
         default: false
 
+permissions:
+  contents: write
+
 jobs:
-  release:
+  validate:
+    name: Validate release candidate
     runs-on: ubuntu-latest
-    permissions:
-      contents: write   # nécessaire pour pousser sur main et créer tag
-      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
+          python-version: "3.12"
+
+      - name: Run protocol tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Compile integration
+        run: python -m compileall -q custom_components/new_bestway_spa
+
+      - name: Run Home Assistant hassfest
+        uses: home-assistant/actions/hassfest@master
+
+  publish:
+    name: Publish GitHub release
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
           fetch-depth: 0
 
-      - name: Normaliser la version
-        id: v
+      - name: Validate and normalise version
+        id: version
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
         shell: bash
         run: |
-          v="${{ github.event.inputs.version }}"
-          v="${v#v}"                    # retire le 'v' éventuel
-          echo "clean=$v" >> $GITHUB_OUTPUT
-          echo "tag=v$v" >> $GITHUB_OUTPUT
+          version="${VERSION_INPUT#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid SemVer version: $VERSION_INPUT" >&2
+            exit 1
+          fi
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag already exists; refusing to overwrite a published version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Mettre à jour manifest.json (main)
+      - name: Update integration manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         shell: bash
         run: |
           file="custom_components/new_bestway_spa/manifest.json"
-          tmp=$(mktemp)
-          jq --arg v "${{ steps.v.outputs.clean }}" '.version=$v' "$file" > "$tmp" && mv "$tmp" "$file"
+          tmp="$(mktemp)"
+          jq --arg version "$VERSION" '.version = $version' "$file" > "$tmp"
+          mv "$tmp" "$file"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "$file"
-          git commit -m "chore(release): bump manifest to ${{ steps.v.outputs.clean }}"
-          git push origin HEAD:main
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): bump manifest to $VERSION"
+            git push origin HEAD:main
+          fi
 
-      - name: Créer le tag sur ce commit
+      - name: Create annotated release tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         shell: bash
         run: |
-          git tag -a "${{ steps.v.outputs.tag }}" -m "Release ${{ steps.v.outputs.tag }}"
-          git push origin "${{ steps.v.outputs.tag }}"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
 
-      - name: Construire le ZIP HACS
+      - name: Build HACS integration ZIP
         shell: bash
         run: |
+          rm -f New_bestway_spa.zip
           cd custom_components/new_bestway_spa
           zip -r ../../New_bestway_spa.zip ./
 
-      - name: Créer la release et téléverser l’asset
+      - name: Publish release and attach ZIP
         uses: softprops/action-gh-release@v2.2.2
         with:
-          tag_name: ${{ steps.v.outputs.tag }}
-          name: ${{ steps.v.outputs.tag }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
           files: New_bestway_spa.zip
-          draft: ${{ github.event.inputs.draft }}
-          prerelease: ${{ github.event.inputs.prerelease }}
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}
           generate_release_notes: true
