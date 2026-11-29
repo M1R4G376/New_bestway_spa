@@ -2,13 +2,14 @@
   "domain": "new_bestway_spa",
   "name": "Bestway Smart Spa",
   "codeowners": [
-    "@M1R4G376"
+    "@M1R4G376",
+    "@Estcool9"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/M1R4G376/New_bestway_spa",
+  "documentation": "https://github.com/Estcool9/New_bestway_spa/tree/feat/hydrojet-pro-local-gizwits",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/M1R4G376/New_bestway_spa/issues",
+  "issue_tracker": "https://github.com/Estcool9/New_bestway_spa/issues",
   "requirements": [],
   "version": "1.6.0-beta.1"
 }
