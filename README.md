@@ -2,14 +2,18 @@
 
 ## Development fork: Hydrojet Pro local LAN support
 
-This fork adds an **experimental local-network backend** for one Bestway model family: **Hydrojet Pro** using the Gizwits GAgent LAN protocol. It keeps the original Bestway Connect cloud and legacy visitor-ID paths, and prefers LAN control when the account entry contains the device MAC and the spa is reachable locally.
+This fork adds an **experimental local-network backend** for Bestway Hydrojet Pro controllers using the Gizwits GAgent protocol. It keeps the original Bestway Connect cloud and legacy visitor-ID paths and prefers LAN control when the account entry contains the device MAC and the spa is reachable locally.
 
-- No Bestway cloud region is needed for routine LAN polling or commands.
-- Discovery uses UDP port `12414`; control/status uses TCP port `12416`.
-- The backend decodes the Hydrojet Pro packet-v4 datapoints and confirms writes with a controller ACK plus a status read-back.
-- This is a development preview, not an official Bestway or Home Assistant Core integration release. It has been exercised against one Hydrojet Pro controller (Wi-Fi firmware `04X3000B`). No-op command/ACK/read-back checks have passed; full physical ON/OFF transition testing is still outstanding.
+- UDP discovery: port `12414`; TCP control/status: port `12416`.
+- Hydrojet Pro packet-version-4 status decoding.
+- Local commands require a matching controller ACK and a status read-back.
+- The exact confirmed status snapshot is published to Home Assistant, avoiding an immediate second poll that could briefly restore an older shadow state.
+- Temperature controls use whole-degree steps locally. The cloud path retains the original 0.5-degree setting.
+- The Climate entity uses Home Assistant's current native temperature API properties.
 
-See [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md). The intermittent state changes reported during initial field use are not yet attributed to a confirmed root cause; this fork logs and surfaces unconfirmed writes rather than treating them as successful.
+The owner has confirmed that the physical spa controls work. The remaining reported issue was a brief visual ON → OFF → ON switch flicker in Home Assistant. The snapshot-synchronisation correction is deployed and awaits confirmation on the UI. Compatibility has been observed on one Hydrojet Pro controller only; this is not a general Bestway LAN implementation.
+
+See [the project recap](docs/PROJECT_RECAP.md), [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
 
 > Privacy: never attach account passwords, access tokens, device MAC addresses, or private IP addresses to public issues. Redact them from logs before sharing.
 

@@ -22,14 +22,18 @@ Record the timestamp, requested value, ACK result, read-back value, and the Home
 5. Hydrojet: test ON and OFF and check both app and HA states.
 6. Heater: only test when the spa is filled and all operating conditions from the manufacturer's manual are met; verify the heating phase state rather than assuming it is a simple boolean.
 7. Repeat a single transition several times while debug logging is enabled to identify state oscillation and timing.
+8. Climate UI: confirm the thermostat exposes whole-degree increments only on the local Hydrojet Pro connection.
 
-Do not batch all actuators together. Stop a test if the spa reports a fault or behaves unexpectedly. No physical actuator transition should be described as validated until this checklist is completed on the hardware.
+Do not batch all actuators together. Stop a test if the spa reports a fault or behaves unexpectedly.
 
 ## Known validation status
 
 - [x] LAN discovery/login/status read on one Hydrojet Pro controller.
 - [x] Correct initial status and firmware identification.
 - [x] No-op write, command ACK and read-back check for power, heater, filter, bubbles, hydrojet and target temperature.
-- [x] Owner tested the controls on the spa and reports that the physical functions work; the remaining symptom is a brief Home Assistant UI state flicker.
-- [ ] After installing the coordinator-snapshot fix, repeat ON/OFF transitions and confirm the UI no longer shows a temporary ON → OFF → ON change.
+- [x] Owner tested the controls on the spa and reports that the physical functions work.
+- [x] State-sync fix deployed: a confirmed write now publishes the exact read-back snapshot without immediately polling again.
+- [ ] Owner confirmation that the ON → OFF → ON visual flicker is gone after the state-sync deployment.
+- [ ] Owner confirmation that the thermostat UI now moves in 1 °C increments.
+- [ ] Confirm Climate deprecation warnings are gone from the Home Assistant log.
 - [ ] Compatibility check against a second Hydrojet Pro controller/firmware revision.
