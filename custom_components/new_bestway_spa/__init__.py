@@ -30,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # The account entry already stores the device MAC. Try the local GAgent
         # protocol first: it avoids regional/cloud login failures and keeps
         # working even if Bestway's account gateway is unavailable.
-        if entry.data.get(CONF_USE_LOCAL_LAN, False) and entry.data.get("mac"):
+        if entry.options.get(CONF_USE_LOCAL_LAN, entry.data.get(CONF_USE_LOCAL_LAN, False)) and entry.data.get("mac"):
             local_api = BestwayLocalAPI(entry.data)
             try:
                 await local_api.get_status()
