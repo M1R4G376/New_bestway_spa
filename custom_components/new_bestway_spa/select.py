@@ -49,7 +49,9 @@ class BestwaySpaBubbleSelect(CoordinatorEntity, SelectEntity):
             return None
         if wave_state == 0:
             return "Off"
-        return "L1" if wave_state <= 40 else "L2"
+        if getattr(self._api, "is_local", False):
+            return "L1" if wave_state <= 40 else "L2"
+        return "L1" if wave_state == 100 else "L2"
 
     async def async_select_option(self, option: str):
         _LOGGER.debug("User selected bubble mode: %s", option)

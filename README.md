@@ -13,13 +13,13 @@ This fork adds an **experimental local-network backend** for Bestway Hydrojet Pr
 
 The owner has confirmed that the physical spa controls work. The remaining reported issue was a brief visual ON → OFF → ON switch flicker in Home Assistant. The snapshot-synchronisation correction is deployed and awaits confirmation on the UI. Compatibility has been observed on one Hydrojet Pro controller only; this is not a general Bestway LAN implementation.
 
-See [the project recap](docs/PROJECT_RECAP.md), [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
+See [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
 
 > Privacy: never attach account passwords, access tokens, device MAC addresses, or private IP addresses to public issues. Redact them from logs before sharing.
 
 ## Installation
 
-The Hydrojet Pro LAN backend is currently on the feature branch `feat/hydrojet-pro-local-gizwits` (version `1.6.0-beta.3`). It is not yet merged into the fork's default branch or published as a Marketplace release. To test this preview, download the [development branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), then copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` folder and restart Home Assistant. Keep a backup of your existing component first.
+The fork publishes the experimental Hydrojet Pro LAN backend as [v1.6.0-beta.4](https://github.com/Estcool9/New_bestway_spa/releases/tag/v1.6.0-beta.4). This upstream PR remains separate and is not merged into the original repository yet. For manual installation, back up your existing component, then install the integration ZIP from the fork release and restart Home Assistant. Do not install two copies of the `new_bestway_spa` domain.
 
 The original upstream repository installation remains available here:
 

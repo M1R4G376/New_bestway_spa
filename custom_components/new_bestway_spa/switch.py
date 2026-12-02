@@ -54,9 +54,16 @@ class BestwaySpaSwitch(CoordinatorEntity, SwitchEntity):
     @property
     def is_on(self):
         state = self.coordinator.data.get(self._key)
-        if self._key in ("filter_state", "heater_state", "wave_state"):
-            # None means unknown, not ON. Filter state 1/2/3 are all active phases.
-            return state not in (None, 0)
+        if getattr(self._api, "is_local", False):
+            if self._key in ("filter_state", "heater_state", "wave_state"):
+                return state not in (None, 0)
+            return state == 1
+        if self._key == "filter_state":
+            return state == 2
+        if self._key == "heater_state":
+            return state != 0
+        if self._key == "wave_state":
+            return state != 0
         return state == 1
 
     @property
@@ -67,7 +74,9 @@ class BestwaySpaSwitch(CoordinatorEntity, SwitchEntity):
                 mode = "unknown"
             elif wave_state == 0:
                 mode = "off"
-            elif wave_state <= 40:
+            elif getattr(self._api, "is_local", False):
+                mode = "L1" if wave_state <= 40 else "L2"
+            elif wave_state == 100:
                 mode = "L1"
             else:
                 mode = "L2"
@@ -91,7 +100,7 @@ class BestwaySpaSwitch(CoordinatorEntity, SwitchEntity):
         else:
             if not getattr(self._api, "is_local", False):
                 # The cloud endpoint can take a moment to publish its shadow update.
-                await asyncio.sleep(1)
+                await asyncio.sleep(2)
             await self.coordinator.async_request_refresh()
         _LOGGER.debug(
             "Bestway %s requested=%s observed=%s",

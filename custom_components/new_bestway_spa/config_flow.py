@@ -13,6 +13,7 @@ from .const import (
     CONF_PASSWORD,
     CONF_PRODUCT_KEY,
     CONF_REGION,
+    CONF_USE_LOCAL_LAN,
     DOMAIN,
 )
 from .spa_api import ACCOUNT_ENDPOINTS, BestwayAccountAPI, BestwayApiError, BestwayAuthError
@@ -101,6 +102,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     **self._account,
                     CONF_PRODUCT_KEY: device["product_key"],
                     CONF_MAC: device["mac"],
+                    CONF_USE_LOCAL_LAN: user_input[CONF_USE_LOCAL_LAN],
                     "device_name": user_input["device_name"],
                 },
             )

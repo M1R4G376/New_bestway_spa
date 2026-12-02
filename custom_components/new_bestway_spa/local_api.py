@@ -185,7 +185,7 @@ class BestwayLocalAPI:
             raise BestwayLocalError(f"Hydrojet Pro status is truncated ({len(data)} bytes)")
         flags = data[0]
         error_bits = int.from_bytes(data[41:45], "little")
-        errors = [f"E{index + 1:02d}" for index in range(32) if error_bits & (1 << index)]
+        errors = [f"E{index + 1:02d}" for index in range(32) if index != 31 and error_bits & (1 << index)]
         return {
             "power_state": 1 if flags & 0x01 else 0,
             "temperature_unit": 1 if flags & 0x02 else 0,  # 0=F, 1=C

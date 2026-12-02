@@ -7,7 +7,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import AUTH_ACCOUNT, AUTH_LEGACY, CONF_AUTH_METHOD, DOMAIN
+from .const import AUTH_ACCOUNT, AUTH_LEGACY, CONF_AUTH_METHOD, CONF_USE_LOCAL_LAN, DOMAIN
 from .local_api import BestwayLocalAPI
 from .spa_api import (
     BestwayAccountAPI,
@@ -30,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # The account entry already stores the device MAC. Try the local GAgent
         # protocol first: it avoids regional/cloud login failures and keeps
         # working even if Bestway's account gateway is unavailable.
-        if entry.data.get("mac"):
+        if entry.data.get(CONF_USE_LOCAL_LAN, False) and entry.data.get("mac"):
             local_api = BestwayLocalAPI(entry.data)
             try:
                 await local_api.get_status()

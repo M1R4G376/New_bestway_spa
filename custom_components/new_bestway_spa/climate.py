@@ -108,14 +108,13 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
             self.coordinator.async_set_updated_data(result)
         else:
             if not getattr(self._api, "is_local", False):
-                await asyncio.sleep(1)
+                await asyncio.sleep(2)
             await self.coordinator.async_request_refresh()
 
     async def async_set_temperature(self, **kwargs):
         temperature = kwargs.get("temperature")
         if temperature is not None:
-            if getattr(self._api, "is_local", False):
-                temperature = int(round(temperature))
+            temperature = int(round(temperature)) if getattr(self._api, "is_local", False) else int(temperature)
             result = await self._api.set_state("temperature_setting", temperature)
             await self._apply_write_result(
                 result, "the requested target temperature"
@@ -124,7 +123,8 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
     async def async_set_hvac_mode(self, hvac_mode):
         if hvac_mode == HVACMode.HEAT:
             result = await self._api.set_state("heater_state", 1)
-            await self._apply_write_result(result, "heater ON")
+            if getattr(self._api, "is_local", False):
+                await self._apply_write_result(result, "heater ON")
         elif hvac_mode == HVACMode.OFF:
             result = await self._api.set_state("heater_state", 0)
             await self._apply_write_result(result, "heater OFF")
