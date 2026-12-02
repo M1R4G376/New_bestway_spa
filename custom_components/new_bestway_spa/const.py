@@ -19,3 +19,5 @@ CONF_PASSWORD = "password"
 CONF_REGION = "region"
 CONF_PRODUCT_KEY = "product_key"
 CONF_MAC = "mac"
+
+CONF_USE_LOCAL_LAN = "use_local_lan"

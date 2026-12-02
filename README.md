@@ -1,11 +1,27 @@
 ## Bestway Smart Spa (Custom Component)
 
-This Home Assistant integration allows you to control your Bestway SmartHub-enabled spa via the Bestway cloud API.
+## Development fork: Hydrojet Pro local LAN support
 
----
+This fork adds an **experimental local-network backend** for Bestway Hydrojet Pro controllers using the Gizwits GAgent protocol. It keeps the original Bestway Connect cloud and legacy visitor-ID paths and prefers LAN control when the account entry contains the device MAC and the spa is reachable locally.
+
+- UDP discovery: port `12414`; TCP control/status: port `12416`.
+- Hydrojet Pro packet-version-4 status decoding.
+- Local commands require a matching controller ACK and a status read-back.
+- The exact confirmed status snapshot is published to Home Assistant, avoiding an immediate second poll that could briefly restore an older shadow state.
+- Temperature controls use whole-degree steps locally. The cloud path retains the original 0.5-degree setting.
+- The Climate entity uses Home Assistant's current native temperature API properties.
+
+The owner has confirmed that the physical spa controls work. The remaining reported issue was a brief visual ON → OFF → ON switch flicker in Home Assistant. The snapshot-synchronisation correction is deployed and awaits confirmation on the UI. Compatibility has been observed on one Hydrojet Pro controller only; this is not a general Bestway LAN implementation.
+
+See [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
+
+> Privacy: never attach account passwords, access tokens, device MAC addresses, or private IP addresses to public issues. Redact them from logs before sharing.
 
 ## Installation
 
+The fork publishes the experimental Hydrojet Pro LAN backend as [v1.6.0-beta.4](https://github.com/Estcool9/New_bestway_spa/releases/tag/v1.6.0-beta.4). This upstream PR remains separate and is not merged into the original repository yet. For manual installation, back up your existing component, then install the integration ZIP from the fork release and restart Home Assistant. Do not install two copies of the `new_bestway_spa` domain.
+
+The original upstream repository installation remains available here:
 
 [![HACS Installation](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M1R4G376&repository=New_bestway_spa)
 
