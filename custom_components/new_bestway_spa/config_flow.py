@@ -16,6 +16,7 @@ from .const import (
     CONF_REGION,
     CONF_USE_LOCAL_LAN,
     DOMAIN,
+    supports_local_lan,
 )
 from .spa_api import ACCOUNT_ENDPOINTS, BestwayAccountAPI, BestwayApiError, BestwayAuthError
 
@@ -103,7 +104,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     **self._account,
                     CONF_PRODUCT_KEY: device["product_key"],
                     CONF_MAC: device["mac"],
-                    CONF_USE_LOCAL_LAN: user_input[CONF_USE_LOCAL_LAN],
+                    CONF_USE_LOCAL_LAN: False,
                     "device_name": user_input["device_name"],
                 },
             )
@@ -154,7 +155,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return BestwaySpaOptionsFlow(config_entry)
+        return BestwaySpaOptionsFlow()
 
     async def async_step_legacy(self, user_input=None):
         errors = {}
@@ -183,10 +184,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class BestwaySpaOptionsFlow(config_entries.OptionsFlow):
     """Options flow to enable the experimental model-specific LAN backend."""
 
-    def __init__(self, config_entry):
-        self.config_entry = config_entry
-
     async def async_step_init(self, user_input=None):
+        if not supports_local_lan(self.config_entry.data.get(CONF_PRODUCT_KEY)):
+            return self.async_abort(reason="lan_unsupported")
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
