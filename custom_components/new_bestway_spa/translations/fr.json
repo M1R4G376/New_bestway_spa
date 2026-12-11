@@ -153,5 +153,19 @@
         "name": "Version TRD"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Connexion locale",
+        "description": "Expérimental : uniquement pour le Hydrojet Pro compatible.",
+        "data": {
+          "use_local_lan": "Activer le contrôle local LAN"
+        }
+      }
+    },
+    "abort": {
+      "lan_unsupported": "Ce modèle ne prend pas en charge le protocole LAN validé."
+    }
   }
 }

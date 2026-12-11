@@ -3,6 +3,7 @@ import logging
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.core import callback
 
 from .const import (
     AUTH_ACCOUNT,
@@ -13,7 +14,9 @@ from .const import (
     CONF_PASSWORD,
     CONF_PRODUCT_KEY,
     CONF_REGION,
+    CONF_USE_LOCAL_LAN,
     DOMAIN,
+    supports_local_lan,
 )
 from .spa_api import ACCOUNT_ENDPOINTS, BestwayAccountAPI, BestwayApiError, BestwayAuthError
 
@@ -101,6 +104,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     **self._account,
                     CONF_PRODUCT_KEY: device["product_key"],
                     CONF_MAC: device["mac"],
+                    CONF_USE_LOCAL_LAN: False,
                     "device_name": user_input["device_name"],
                 },
             )
@@ -148,6 +152,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     # ------------------------------------------------------------- legacy
 
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return BestwaySpaOptionsFlow()
+
     async def async_step_legacy(self, user_input=None):
         errors = {}
 
@@ -170,3 +179,22 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         })
 
         return self.async_show_form(step_id="legacy", data_schema=schema, errors=errors)
+
+
+class BestwaySpaOptionsFlow(config_entries.OptionsFlow):
+    """Options flow to enable the experimental model-specific LAN backend."""
+
+    async def async_step_init(self, user_input=None):
+        if not supports_local_lan(self.config_entry.data.get(CONF_PRODUCT_KEY)):
+            return self.async_abort(reason="lan_unsupported")
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        enabled = self.config_entry.options.get(
+            CONF_USE_LOCAL_LAN,
+            self.config_entry.data.get(CONF_USE_LOCAL_LAN, False),
+        )
+        schema = vol.Schema({
+            vol.Required(CONF_USE_LOCAL_LAN, default=enabled): bool,
+        })
+        return self.async_show_form(step_id="init", data_schema=schema)
