@@ -60,15 +60,15 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
         }
 
     @property
-    def native_current_temperature(self):
+    def current_temperature(self):
         return self.coordinator.data.get("water_temperature")
 
     @property
-    def native_target_temperature(self):
+    def target_temperature(self):
         return self.coordinator.data.get("temperature_setting")
 
     @property
-    def native_temperature_unit(self):
+    def temperature_unit(self):
         unit_code = self.coordinator.data.get("temperature_unit", 1)
         return (
             UnitOfTemperature.FAHRENHEIT
