@@ -41,6 +41,7 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
         self._attr_translation_placeholders = {"name": f"{title} Thermostat"}
         self._attr_unique_id = f"{device_id}_thermostat"
         self._device_id = device_id
+        self._device_name = title
         self.hass = hass
         # The local Hydrojet Pro datapoint stores whole degrees only.
         # Keep the original cloud API granularity for non-local entries.
@@ -52,8 +53,7 @@ class BestwaySpaThermostat(CoordinatorEntity, ClimateEntity):
     def device_info(self):
         return {
             "identifiers": {(DOMAIN, self._device_id)},
-            "translation_key": self._attr_translation_key,
-            "translation_placeholders": self._attr_translation_placeholders,
+            "name": self._device_name,
             "manufacturer": "Bestway",
             "model": "Spa",
             "sw_version": self.hass.data[DOMAIN].get("manifest_version", "unknown"),
